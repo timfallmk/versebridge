@@ -20,6 +20,7 @@ import (
 	"github.com/zalando/go-keyring"
 	"golang.org/x/term"
 
+	"github.com/timfallmk/versebridge/internal/contracts"
 	"github.com/timfallmk/versebridge/internal/gamedata"
 	"github.com/timfallmk/versebridge/internal/mockgame"
 	"github.com/timfallmk/versebridge/internal/scpb"
@@ -127,7 +128,7 @@ func serve(ctx context.Context, live bool, addr string, remote bool) error {
 	if err != nil {
 		return err
 	}
-	o := server.Options{Version: versionString(), Data: gamedata.NewStore(dir), Trade: trade.NewStore(dir)}
+	o := server.Options{Version: versionString(), Data: gamedata.NewStore(dir), Trade: trade.NewStore(dir), Jobs: contracts.NewStore(dir)}
 	if live {
 		if err := telemetry.CheckAddress(addr, remote); err != nil {
 			return err

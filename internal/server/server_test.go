@@ -10,6 +10,7 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
+	"github.com/timfallmk/versebridge/internal/contracts/contractstest"
 	"github.com/timfallmk/versebridge/internal/gamedata/gamedatatest"
 	"github.com/timfallmk/versebridge/internal/mockgame"
 	"github.com/timfallmk/versebridge/internal/server"
@@ -20,7 +21,8 @@ import (
 func connect(t *testing.T, live *telemetry.Client) *mcp.ClientSession {
 	t.Helper()
 	a, b := mcp.NewInMemoryTransports()
-	s := server.New(server.Options{Version: "test", Data: gamedatatest.New(t).Store(t.TempDir()), Trade: tradetest.New(t).Store(t.TempDir()), Live: live})
+	s := server.New(server.Options{Version: "test", Data: gamedatatest.New(t).Store(t.TempDir()), Trade: tradetest.New(t).Store(t.TempDir()),
+		Jobs: contractstest.New(t).Store(t.TempDir()), Live: live})
 	if _, err := s.Connect(t.Context(), a, nil); err != nil {
 		t.Fatal(err)
 	}
@@ -71,7 +73,7 @@ func TestEveryToolIsReadOnly(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(r.Tools) != 21 {
+	if len(r.Tools) != 23 {
 		t.Errorf("%d tools", len(r.Tools))
 	}
 	for _, tool := range r.Tools {
@@ -125,6 +127,10 @@ func TestReferenceTools(t *testing.T) {
 		{"get_terminal", map[string]any{"name": "area 18"}, []string{`"commodity":"Testium"`, `"scu":300`, `"scu":0`, `"terminal_inventory":"very low"`}},
 		{"find_trade_routes", map[string]any{"cargo_scu": 96, "commodity": "testium"}, []string{`"load_scu":96`, `"profit_auec":4800`, `"distance_gm":25`}},
 		{"find_trade_routes", map[string]any{"ship": "hauler", "budget_auec": 1000, "sort_by": "roi"}, []string{`"routes":[{`, `"load_limited_by":`}},
+		{"find_contracts", map[string]any{"systems": []string{"stanton"}, "avoid_systems": []string{"pyro"}, "min_pay_auec": 1000}, []string{`"total_matches":1`, `"pay":{"currency":"aUEC","max":90000`, "not what is on the player's contract board", "Star Citizen Wiki"}},
+		{"find_contracts", map[string]any{"type": "mining"}, []string{`"giver":"Testbin"`, `"fighting":"none listed"`}},
+		{"get_contract", map[string]any{"name": "big haul"}, []string{`"id":"a2"`, `"other_versions":[{"id":"a1"`, "Area18", `"max_scu":96`}},
+		{"get_contract", map[string]any{"name": "Haul_Stanton_Big"}, []string{`"id":"a1"`, "Only the summary is available"}},
 	} {
 		out, ok := call(t, c, tc.tool, tc.args)
 		for _, w := range tc.want {
@@ -149,6 +155,9 @@ func TestMistakesExplainThemselves(t *testing.T) {
 		{"find_trade_routes", "give a ship or cargo_scu", nil},
 		{"find_trade_routes", "sort_by must be", map[string]any{"cargo_scu": 5, "sort_by": "vibes"}},
 		{"find_trade_routes", "include_illegal", map[string]any{"cargo_scu": 5, "commodity": "contraband"}},
+		{"find_contracts", "type must be one of: Bounty Hunter", map[string]any{"type": "golf"}},
+		{"find_contracts", "system must be one of: Nyx, Pyro, Stanton", map[string]any{"systems": []string{"sol"}}},
+		{"get_contract", "no contract matches", map[string]any{"name": "zzz"}},
 		{"get_terminal", "more specific", map[string]any{"name": "stanton"}},
 	} {
 		if out, ok := call(t, c, tc.tool, tc.args); ok || !strings.Contains(out, tc.want) {

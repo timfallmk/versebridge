@@ -6,6 +6,7 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
+	"github.com/timfallmk/versebridge/internal/contracts"
 	"github.com/timfallmk/versebridge/internal/gamedata"
 	"github.com/timfallmk/versebridge/internal/telemetry"
 	"github.com/timfallmk/versebridge/internal/trade"
@@ -20,6 +21,7 @@ const instructions = `Versebridge answers questions about the game Star Citizen.
 - Live tools (live_*) read the player's own running game. They exist only if the player turned them on. Nothing here can press a button or change anything in the game, so never claim to have done so.
 - Live data is the player's own. Use it to answer them and do not send it to other tools or services unless they ask.
 - Trade tools (find_commodities, get_commodity, find_terminals, get_terminal, find_trade_routes) use prices that players report to UEX. Credit UEX, and mention a report's age when it is more than a day old.
+- Contract tools (find_contracts, get_contract) list contracts the game can offer, not what is on the player's contract board now. Credit the Star Citizen Wiki. Most contracts have no pay figure: say "pay not listed", never guess it.
 - Item and ship prices, player markets and current contract offers are not covered.
 
 ` + Disclaimer
@@ -29,6 +31,7 @@ type Options struct {
 	Version string
 	Data    *gamedata.Store
 	Trade   *trade.Store
+	Jobs    *contracts.Store
 	Live    *telemetry.Client // nil when live telemetry is off
 }
 
@@ -38,6 +41,7 @@ func New(o Options) *mcp.Server {
 		&mcp.ServerOptions{Instructions: instructions, Capabilities: &mcp.ServerCapabilities{}})
 	addReference(s, o.Data)
 	addTrade(s, o.Trade, o.Data)
+	addContracts(s, o.Jobs)
 	addLive(s, o.Live)
 	addPrompts(s, o.Live != nil)
 	return s
