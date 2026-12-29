@@ -19,8 +19,8 @@ This project is unofficial and independent. It is neither endorsed nor supported
 - "I have a Caterpillar and 500,000 aUEC at Area18. What should I haul?"
 - With live telemetry on: "Do a preflight check" or "How long until I arrive?"
 
-It does not cover item or ship prices, current contract offers, or which ships
-you own.
+It does not cover item or ship prices, current contract offers, which ships you
+own, or what is in your inventory. The game doesn't share the last two.
 
 ## Set up
 
