@@ -24,9 +24,9 @@ func Match(query string, text ...string) bool {
 	return true
 }
 
-// find resolves a name to one entry: an exact class or name first, then the
+// Find resolves a name to one entry: an exact class or name first, then the
 // single entry whose name contains every word. Otherwise it lists candidates.
-func find[T any](what, query string, all []T, class, name func(T) string) (T, error) {
+func Find[T any](what, query string, all []T, class, name func(T) string) (T, error) {
 	var zero T
 	if len(words(query)) == 0 {
 		return zero, fmt.Errorf("give a %s name", what)
@@ -72,12 +72,12 @@ func find[T any](what, query string, all []T, class, name func(T) string) (T, er
 
 // Ship finds one ship by name or class name.
 func (d *Data) Ship(q string) (Ship, error) {
-	return find("ship", q, d.Ships, func(s Ship) string { return s.Class }, func(s Ship) string { return s.Name })
+	return Find("ship", q, d.Ships, func(s Ship) string { return s.Class }, func(s Ship) string { return s.Name })
 }
 
 // Component finds one component by name or class name.
 func (d *Data) Component(q string) (Component, error) {
-	return find("component", q, d.Components, func(c Component) string { return c.Class }, func(c Component) string { return c.Name })
+	return Find("component", q, d.Components, func(c Component) string { return c.Class }, func(c Component) string { return c.Name })
 }
 
 // ComponentName returns the display name for a class name.

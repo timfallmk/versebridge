@@ -16,9 +16,10 @@ This project is unofficial and independent. It is neither endorsed nor supported
 - "What are the best size 2 shields that fit a Cutlass Black?"
 - "Will a ROC fit in my Cutlass?"
 - "What do I need to craft an Omnisky III, and where does the blueprint come from?"
+- "I have a Caterpillar and 500,000 aUEC at Area18. What should I haul?"
 - With live telemetry on: "Do a preflight check" or "How long until I arrive?"
 
-It does not cover prices, trade routes, current contract offers, or which ships
+It does not cover item or ship prices, current contract offers, or which ships
 you own.
 
 ## Set up
@@ -74,7 +75,9 @@ To turn it on:
 - It never gives your player handle to the AI, and gives your balance only when
   the AI asks for it specifically.
 - It writes only downloaded game data to disk, never telemetry.
-- It contacts only GitHub, to download game data, and your own game.
+- It contacts only GitHub, to download game data, UEX, to download commodity
+  prices, and your own game. UEX gets the same requests from everyone: your ship,
+  budget and location are never sent.
 
 Questions, problems and privacy concerns: open an issue in this repository.
 Never post your passphrase.
@@ -88,13 +91,23 @@ Never post your passphrase.
 | `vehicles_that_fit` | Estimate which vehicles fit on a ship's cargo floor |
 | `find_blueprints` | Crafting recipes, materials and reward pools |
 | `find_locations` | Star map locations and their services |
+| `find_commodities`, `get_commodity` | What can be traded, and where to buy and sell it |
+| `find_terminals`, `get_terminal` | Trade terminals and everything they buy and sell |
+| `find_trade_routes` | Cargo runs ranked for your ship or cargo space and budget |
 | `data_status` | Game version and coverage |
 | `live_status` | Whether live telemetry is on and connected |
 | `live_ship`, `live_weapons` | The ship you are flying |
 | `live_player`, `live_location`, `live_events` | Your condition, place, tracked contract and recent events |
 | `live_performance` | Frame rate, server and network statistics |
 
-Prompts: `plan_loadout`, `choose_ship` and, with telemetry on, `preflight`.
+Prompts: `plan_loadout`, `choose_ship`, `plan_trade_run` and, with telemetry on, `preflight`.
+
+## Trade prices
+
+Prices come from [UEX](https://uexcorp.space), where players report what they see
+at each terminal. You don't need a UEX account or key. Versebridge downloads
+prices at most every 30 minutes and leaves out reports more than a week old
+unless asked. If you find a wrong price, reporting it to UEX helps everyone.
 
 ## Development
 

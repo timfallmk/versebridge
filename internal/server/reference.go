@@ -396,6 +396,6 @@ func addReference(s *mcp.Server, store *gamedata.Store) {
 				return out, err
 			}
 			return dataStatusOut{about, len(d.Ships), len(d.Components), len(d.Blueprints), len(d.Locations), gamedata.ComponentTypes(),
-				[]string{"commodity and item prices", "trade routes", "contract offers", "which ships a player owns"}}, nil
+				[]string{"item and ship prices", "contract offers", "which ships a player owns"}}, nil
 		})
 }
