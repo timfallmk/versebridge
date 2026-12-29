@@ -21,8 +21,10 @@ you own.
 
 ## Set up
 
-1. Download the program for your computer and put it somewhere permanent. The
-   Windows program is not signed yet, so Windows may warn you the first time.
+1. Get the program and put it somewhere permanent. There is no release to
+   download yet, so for now build it with Go 1.27 or newer:
+   `go install github.com/timfallmk/versebridge/cmd/versebridge@latest`. That
+   puts it in the `bin` folder of your Go path.
 2. Add it to your AI app's MCP settings. For Claude Desktop, that is
    `claude_desktop_config.json`:
 
@@ -94,7 +96,7 @@ Prompts: `plan_loadout`, `choose_ship` and, with telemetry on, `preflight`.
 
 ## Development
 
-Needs Go 1.27 or newer.
+Want to help? See [CONTRIBUTING.md](CONTRIBUTING.md). Needs Go 1.27 or newer.
 
 ```
 go test ./...
