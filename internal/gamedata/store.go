@@ -158,16 +158,20 @@ func (s *Store) get(ctx context.Context, url string, read func(io.Reader) error)
 	return read(res.Body)
 }
 
-func (s *Store) save(d *Data) error {
-	b, err := json.Marshal(d)
+func (s *Store) save(d *Data) error { return SaveJSON(s.file(), d) }
+
+// SaveJSON writes v to path, creating the folder if needed.
+func SaveJSON(path string, v any) error {
+	b, err := json.Marshal(v)
 	if err != nil {
 		return err
 	}
-	if err := os.MkdirAll(s.Dir, 0o755); err != nil {
+	dir := filepath.Dir(path)
+	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}
 	// Write beside the target and rename, so a crash never leaves half a file.
-	f, err := os.CreateTemp(s.Dir, "gamedata-*.tmp")
+	f, err := os.CreateTemp(dir, "*.tmp")
 	if err != nil {
 		return err
 	}
@@ -176,5 +180,5 @@ func (s *Store) save(d *Data) error {
 	if err := errors.Join(err, f.Close()); err != nil {
 		return err
 	}
-	return os.Rename(f.Name(), s.file())
+	return os.Rename(f.Name(), path)
 }

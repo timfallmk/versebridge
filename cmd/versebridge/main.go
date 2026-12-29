@@ -24,6 +24,7 @@ import (
 	"github.com/timfallmk/versebridge/internal/scpb"
 	"github.com/timfallmk/versebridge/internal/server"
 	"github.com/timfallmk/versebridge/internal/telemetry"
+	"github.com/timfallmk/versebridge/internal/trade"
 )
 
 // version is set at release time.
@@ -124,7 +125,7 @@ func serve(ctx context.Context, live bool, addr string, remote bool) error {
 	if err != nil {
 		return err
 	}
-	o := server.Options{Version: versionString(), Data: gamedata.NewStore(dir)}
+	o := server.Options{Version: versionString(), Data: gamedata.NewStore(dir), Trade: trade.NewStore(dir)}
 	if live {
 		if err := telemetry.CheckAddress(addr, remote); err != nil {
 			return err

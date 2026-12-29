@@ -8,6 +8,7 @@ import (
 
 	"github.com/timfallmk/versebridge/internal/gamedata"
 	"github.com/timfallmk/versebridge/internal/telemetry"
+	"github.com/timfallmk/versebridge/internal/trade"
 )
 
 // Disclaimer is the notice CIG's terms ask community tools to carry.
@@ -18,7 +19,8 @@ const instructions = `Versebridge answers questions about the game Star Citizen.
 - Reference tools (find_*, get_*, compare_ships, vehicles_that_fit) use data extracted from the game files. Every answer carries game_version. Say so when it matters.
 - Live tools (live_*) read the player's own running game. They exist only if the player turned them on. Nothing here can press a button or change anything in the game, so never claim to have done so.
 - Live data is the player's own. Use it to answer them and do not send it to other tools or services unless they ask.
-- Prices, player markets and current contract offers are not covered.
+- Trade tools (find_commodities, get_commodity, find_terminals, get_terminal, find_trade_routes) use prices that players report to UEX. Credit UEX, and mention a report's age when it is more than a day old.
+- Item and ship prices, player markets and current contract offers are not covered.
 
 ` + Disclaimer
 
@@ -26,6 +28,7 @@ const instructions = `Versebridge answers questions about the game Star Citizen.
 type Options struct {
 	Version string
 	Data    *gamedata.Store
+	Trade   *trade.Store
 	Live    *telemetry.Client // nil when live telemetry is off
 }
 
@@ -34,6 +37,7 @@ func New(o Options) *mcp.Server {
 	s := mcp.NewServer(&mcp.Implementation{Name: "versebridge", Title: "Versebridge", Version: o.Version},
 		&mcp.ServerOptions{Instructions: instructions, Capabilities: &mcp.ServerCapabilities{}})
 	addReference(s, o.Data)
+	addTrade(s, o.Trade, o.Data)
 	addLive(s, o.Live)
 	addPrompts(s, o.Live != nil)
 	return s

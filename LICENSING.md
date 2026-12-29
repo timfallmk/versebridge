@@ -16,4 +16,8 @@ Reference data is not included in this repository. The program downloads it from
 community extract of the game files. The underlying game content belongs to
 Cloud Imperium Games.
 
+Commodity prices are not included either. The program downloads them from
+[UEX](https://uexcorp.space), whose API is free to use in any project, under
+[UEX's terms](https://uexcorp.space/about/terms).
+
 This project is unofficial and independent. It is neither endorsed nor supported by Roberts Space Industries or Cloud Imperium Games.
