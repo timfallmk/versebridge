@@ -79,7 +79,11 @@ func (s *Store) Get(ctx context.Context) (*Data, string, error) {
 		return s.data, s.warning, nil
 	}
 	s.checked, s.warning = time.Now(), ""
-	return s.data, "", nil
+	if s.data.Commit == "" {
+		s.checked = time.Now().Add(retryEvery - checkEvery)
+		s.warning = "This is the newest game data, but its game version could not be looked up."
+	}
+	return s.data, s.warning, nil
 }
 
 var version = regexp.MustCompile(`\d+\.\d+\.\d+-[A-Z]+\.\d+`)
@@ -92,11 +96,18 @@ func (s *Store) refresh(ctx context.Context) error {
 		} `json:"commit"`
 	}
 	err := s.get(ctx, s.APIBase+"/repos/"+repo+"/commits/master", func(r io.Reader) error { return json.NewDecoder(r).Decode(&head) })
-	if err != nil {
-		return err
+	if err == nil && head.SHA == "" {
+		err = errors.New("the source did not name a revision")
 	}
-	if head.SHA == "" {
-		return errors.New("the source did not name a revision")
+	ref := head.SHA
+	if err != nil {
+		if s.data != nil {
+			return err
+		}
+		// GitHub limits lookups per network address, which shared addresses use
+		// up. The files themselves have no such limit, so a first run can still
+		// work. The empty Commit makes the next check look the version up again.
+		ref, head.SHA = "master", ""
 	}
 	if s.data != nil && s.data.Commit == head.SHA {
 		return nil
@@ -105,8 +116,8 @@ func (s *Store) refresh(ctx context.Context) error {
 	if d.Version == "" {
 		d.Version = "unknown"
 	}
-	// Every file comes from the same revision, so the data is consistent.
-	base := s.RawBase + "/" + repo + "/" + head.SHA + "/"
+	// With a known revision, every file comes from the same one.
+	base := s.RawBase + "/" + repo + "/" + ref + "/"
 	var wg sync.WaitGroup
 	errs := make([]error, 4)
 	for i, load := range []func() error{

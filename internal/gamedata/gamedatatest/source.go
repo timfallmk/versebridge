@@ -18,6 +18,7 @@ import (
 type Source struct {
 	SHA       atomic.Value
 	Down      atomic.Bool
+	Limited   atomic.Bool // refuse to name the newest revision
 	Downloads atomic.Int32
 	url       string
 }
@@ -32,9 +33,11 @@ func New(t *testing.T) *Source {
 		switch {
 		case s.Down.Load():
 			http.Error(w, "down", http.StatusBadGateway)
+		case s.Limited.Load() && strings.HasSuffix(r.URL.Path, "/commits/master"):
+			http.Error(w, "limit", http.StatusForbidden)
 		case strings.HasSuffix(r.URL.Path, "/commits/master"):
 			fmt.Fprintf(w, `{"sha":%q,"commit":{"message":"5.0.0-LIVE.123"}}`, s.SHA.Load())
-		case strings.Contains(r.URL.Path, "/"+s.SHA.Load().(string)+"/"):
+		case strings.Contains(r.URL.Path, "/"+s.SHA.Load().(string)+"/"), strings.Contains(r.URL.Path, "/master/"):
 			s.Downloads.Add(1)
 			http.ServeFile(w, r, filepath.Join(dir, filepath.Base(r.URL.Path)))
 		default:

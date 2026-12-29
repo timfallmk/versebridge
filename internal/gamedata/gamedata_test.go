@@ -125,3 +125,16 @@ func TestStoreCachesAndSurvivesOutages(t *testing.T) {
 		t.Errorf("a damaged cache should be rebuilt: %v", err)
 	}
 }
+
+func TestFirstRunWithoutARevision(t *testing.T) {
+	src, dir := gamedatatest.New(t), t.TempDir()
+	src.Limited.Store(true)
+	d, warn, err := src.Store(dir).Get(t.Context())
+	if err != nil || len(d.Ships) == 0 || d.Version != "unknown" || warn == "" {
+		t.Fatalf("a first run should still work, with a warning: %q %v", warn, err)
+	}
+	src.Limited.Store(false)
+	if d, warn, err = src.Store(dir).Get(t.Context()); err != nil || d.Version == "unknown" || warn != "" {
+		t.Errorf("the version should be found later: %q %v", warn, err)
+	}
+}

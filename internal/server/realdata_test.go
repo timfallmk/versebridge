@@ -20,8 +20,11 @@ func TestRealData(t *testing.T) {
 	defer cancel()
 	t.Run("game files", func(t *testing.T) {
 		d, warning, err := gamedata.NewStore(t.TempDir()).Get(ctx)
-		if err != nil || warning != "" {
-			t.Fatal(err, warning)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if warning != "" {
+			t.Log(warning) // shared build machines often hit GitHub's lookup limit
 		}
 		t.Logf("%s: %d ships, %d components, %d blueprints, %d locations", d.Version, len(d.Ships), len(d.Components), len(d.Blueprints), len(d.Locations))
 		if d.Version == "" || len(d.Ships) < 100 || len(d.Components) < 100 || len(d.Blueprints) < 100 || len(d.Locations) < 100 {
