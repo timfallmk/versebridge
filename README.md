@@ -6,7 +6,9 @@ running game. It is a single program with nothing else to install.
 
 This project is unofficial and independent. It is neither endorsed nor supported by Roberts Space Industries or Cloud Imperium Games.
 
-> **Status:** early. It is tested against a simulated game, not yet a real one.
+> **Status:** early. Live telemetry connects to the real game (Alpha 5.0, on
+> Windows) and has been checked there on foot. Ship, weapon and contract readings
+> have only been tested against a simulated game so far.
 
 ## What you can ask
 

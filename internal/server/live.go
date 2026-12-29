@@ -91,7 +91,9 @@ func addLive(s *mcp.Server, c *telemetry.Client) {
 			if !in.Balance {
 				omit = append(omit, "uec_balance")
 			}
-			return Reading{At: at, Data: telemetry.View(f.GetActor(), omit...)}, nil
+			return Reading{At: at, Data: telemetry.View(f.GetActor(), omit...), Notes: []string{
+				"A gravity, pressure or radiation reading of 0 can also mean the game sent no value.",
+			}}, nil
 		})
 
 	read("live_location", "Location and contract", "Where the player is, whose law applies, their CrimeStat, whether it is an armistice zone, and the contract they are tracking.",
