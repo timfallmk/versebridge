@@ -34,6 +34,11 @@ func addPrompts(s *mcp.Server, live bool) {
 		&mcp.PromptArgument{Name: "ship", Description: "the ship to fly", Required: true},
 		&mcp.PromptArgument{Name: "budget", Description: "how much aUEC to spend on cargo"},
 		&mcp.PromptArgument{Name: "start", Description: "where you are now"})
+	prompt("pick_contracts", "Pick contracts", "Shortlist contracts that suit you",
+		"Find contracts for me with find_contracts. Where: {where}. What I want: {wants}. What to avoid: {avoid}. Open the best three to five with get_contract. For each, give the pay or say it isn't listed, the place, the rank needed, whether it involves fighting, and why it suits me. Remind me that these are contracts the game can offer, so I need to check my contract board.",
+		&mcp.PromptArgument{Name: "where", Description: "the star system you are in", Required: true},
+		&mcp.PromptArgument{Name: "wants", Description: "such as good pay, hauling or a blueprint"},
+		&mcp.PromptArgument{Name: "avoid", Description: "such as fighting, crime or a star system"})
 	if live {
 		prompt("preflight", "Preflight check", "Check the current ship before departure",
 			"Run a preflight check on my current ship with live_ship, live_weapons and live_player. Report only what needs attention before I leave, most urgent first. If all is well, say so in one line.")

@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/timfallmk/versebridge/internal/contracts"
 	"github.com/timfallmk/versebridge/internal/gamedata"
 	"github.com/timfallmk/versebridge/internal/trade"
 )
@@ -54,5 +55,33 @@ func TestRealData(t *testing.T) {
 			}
 		}
 		t.Logf("%d routes, %d at least double the money, unbacked: %v", len(routes), doubled, flagged)
+	})
+	t.Run("contracts", func(t *testing.T) {
+		st := contracts.NewStore(t.TempDir())
+		d, warning, err := st.Get(ctx)
+		if err != nil || warning != "" {
+			t.Fatal(err, warning)
+		}
+		paid, placed := 0, 0
+		for _, c := range d.Contracts {
+			if c.PayMax > 0 {
+				paid++
+			}
+			if len(c.Systems) > 0 {
+				placed++
+			}
+		}
+		t.Logf("%s: %d contracts (%d missing), %d with pay, %d with a system", d.Version, len(d.Contracts), d.Missing, paid, placed)
+		if len(d.Contracts) < 1000 || paid < 200 || placed < 1000 {
+			t.Error("far less data than expected")
+		}
+		r, err := d.Search(contracts.Query{Type: "Hauling", Systems: []string{"Stanton"}, MinPay: 100000, NoFighting: true})
+		if err != nil || len(r.Groups) == 0 {
+			t.Fatal("no well paid hauling", err)
+		}
+		v, err := st.Detail(ctx, r.Groups[0][0].ID)
+		if err != nil || v.Description == "" || len(v.Cargo) == 0 {
+			t.Errorf("%v %+v", err, v)
+		}
 	})
 }
