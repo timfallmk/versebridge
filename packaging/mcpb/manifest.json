@@ -1,0 +1,62 @@
+{
+  "manifest_version": "0.3",
+  "name": "versebridge",
+  "display_name": "Versebridge for Star Citizen (unofficial)",
+  "version": "@VERSION@",
+  "description": "Ships, components, blueprints, locations and trade routes for Star Citizen. Unofficial.",
+  "long_description": "Ask about Star Citizen ships, components, crafting blueprints, locations, commodity prices and trade routes.\n\nReference data comes from a community extract of the game files, and prices from UEX. Versebridge downloads both, and sends nothing about you or your question. It never sends commands to the game.\n\nLive telemetry from your own game is optional and off by default.\n\nThis project is unofficial and independent. It is neither endorsed nor supported by Roberts Space Industries or Cloud Imperium Games.",
+  "author": {
+    "name": "Versebridge contributors",
+    "url": "https://github.com/timfallmk/versebridge"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/timfallmk/versebridge.git"
+  },
+  "homepage": "https://github.com/timfallmk/versebridge",
+  "support": "https://github.com/timfallmk/versebridge/issues",
+  "license": "MIT",
+  "keywords": ["star citizen", "ships", "trading"],
+  "server": {
+    "type": "binary",
+    "entry_point": "@PROGRAM@",
+    "mcp_config": {
+      "command": "${__dirname}/@PROGRAM@",
+      "args": [],
+      "env": {
+        "VERSEBRIDGE_TELEMETRY": "${user_config.telemetry}"
+      }
+    }
+  },
+  "tools": [
+    { "name": "find_ships", "description": "Search and rank ships and vehicles" },
+    { "name": "get_ship", "description": "Full stats and stock loadout for one ship" },
+    { "name": "compare_ships", "description": "Put ships side by side" },
+    { "name": "find_components", "description": "Search ship weapons and components" },
+    { "name": "get_component", "description": "Stats for one component" },
+    { "name": "vehicles_that_fit", "description": "Estimate which vehicles fit in a ship" },
+    { "name": "find_blueprints", "description": "Search crafting recipes" },
+    { "name": "find_locations", "description": "Search star map locations and services" },
+    { "name": "data_status", "description": "Which game version the data is from" },
+    { "name": "find_commodities", "description": "Search tradeable commodities" },
+    { "name": "get_commodity", "description": "Where to buy and sell a commodity" },
+    { "name": "find_terminals", "description": "Search trade terminals" },
+    { "name": "get_terminal", "description": "What a terminal buys and sells" },
+    { "name": "find_trade_routes", "description": "Rank trade runs for a ship and budget" },
+    { "name": "live_status", "description": "Whether live telemetry is on" }
+  ],
+  "tools_generated": true,
+  "prompts_generated": true,
+  "compatibility": {
+    "platforms": ["@PLATFORM@"]
+  },
+  "user_config": {
+    "telemetry": {
+      "type": "boolean",
+      "title": "Live telemetry",
+      "description": "Lets the AI read your running game, such as your ship's condition and your location. What it reads is sent to the AI's cloud service, and CIG's terms may not allow that. Needs a one-time setup: see the README.",
+      "default": false,
+      "required": false
+    }
+  }
+}

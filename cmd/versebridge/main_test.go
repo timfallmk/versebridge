@@ -54,3 +54,12 @@ func TestMissingPassphrase(t *testing.T) {
 		t.Error(err)
 	}
 }
+
+func TestTelemetryNeedsAClearYes(t *testing.T) {
+	for v, want := range map[string]bool{"true": true, "false": false, "": false, "${user_config.telemetry}": false} {
+		t.Setenv(telemetryEnv, v)
+		if telemetryFromEnv() != want {
+			t.Errorf("%q should give %v", v, want)
+		}
+	}
+}

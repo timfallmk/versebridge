@@ -37,7 +37,7 @@ type eventsOut struct {
 }
 
 const enableHelp = "Live telemetry is off. To turn it on, the player sets Game Telemetry to Yes in the game (Options > Comms, FOIP, VR & Head Tracking), " +
-	"runs `versebridge setup` in a terminal, and adds --telemetry to this server's arguments. If the AI model runs in the cloud, the readings it asks for leave the player's PC."
+	"runs `versebridge setup` in a terminal, and then either switches on Live telemetry in the extension's settings or adds --telemetry to this server's arguments. If the AI model runs in the cloud, the readings it asks for leave the player's PC."
 
 func addLive(s *mcp.Server, c *telemetry.Client) {
 	add(s, "live_status", "Live telemetry status", "Whether live telemetry is turned on and connected to the running game, and how to fix it if not.",

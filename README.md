@@ -29,7 +29,8 @@ you own.
    `go install github.com/timfallmk/versebridge/cmd/versebridge@latest`. That
    puts it in the `bin` folder of your Go path.
 2. Add it to your AI app's MCP settings. For Claude Desktop, that is
-   `claude_desktop_config.json`:
+   `claude_desktop_config.json`. (`scripts/build.sh` also makes a `.mcpb` file
+   that you can drag into the Claude desktop app instead. Use one or the other.)
 
    ```json
    {
@@ -65,7 +66,9 @@ To turn it on:
 4. Run `versebridge check` to test it. It prints which fields have data, never
    what they contain.
 5. Add `"args": ["--telemetry"]` under `"command"` in the settings above, and
-   restart the app.
+   restart the app. If you installed the `.mcpb` file, switch on **Live
+   telemetry** in the extension's settings instead. Steps 3 and 4 still need the
+   standalone program, because the bundle never asks for your passphrase.
 
 `versebridge forget` deletes the saved passphrase.
 

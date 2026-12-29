@@ -12,6 +12,7 @@ import (
 	"os"
 	"os/signal"
 	"runtime/debug"
+	"strconv"
 	"strings"
 	"time"
 
@@ -34,6 +35,7 @@ const (
 	keyService    = "versebridge"
 	keyUser       = "game-telemetry"
 	passphraseEnv = "VERSEBRIDGE_PASSPHRASE"
+	telemetryEnv  = "VERSEBRIDGE_TELEMETRY" // set by the desktop bundle's switch
 )
 
 const usage = `Versebridge: an unofficial MCP server for Star Citizen.
@@ -83,7 +85,7 @@ func run(ctx context.Context, args []string, out io.Writer) error {
 	}
 	switch cmd {
 	case "serve":
-		return serve(ctx, *live, *addr, *remote)
+		return serve(ctx, *live || telemetryFromEnv(), *addr, *remote)
 	case "setup":
 		return setup(out)
 	case "forget":
@@ -136,6 +138,13 @@ func serve(ctx context.Context, live bool, addr string, remote bool) error {
 		go o.Live.Run(ctx)
 	}
 	return server.New(o).Run(ctx, &mcp.StdioTransport{})
+}
+
+// telemetryFromEnv is true only for a clear yes, so an unfilled setting leaves
+// telemetry off.
+func telemetryFromEnv() bool {
+	on, err := strconv.ParseBool(os.Getenv(telemetryEnv))
+	return err == nil && on
 }
 
 func savedPassphrase() (string, error) {
