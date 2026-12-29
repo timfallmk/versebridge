@@ -24,26 +24,35 @@ own, or what is in your inventory. The game doesn't share the last two.
 
 ## Set up
 
-1. Get the program and put it somewhere permanent. There is no release to
-   download yet, so for now build it with Go 1.27 or newer:
-   `go install github.com/timfallmk/versebridge/cmd/versebridge@latest`. That
-   puts it in the `bin` folder of your Go path.
-2. Add it to your AI app's MCP settings. For Claude Desktop, that is
-   `claude_desktop_config.json`. (`scripts/build.sh` also makes a `.mcpb` file
-   that you can drag into the Claude desktop app instead. Use one or the other.)
+Get the file for your computer from the
+[latest release](https://github.com/timfallmk/versebridge/releases/latest).
+On Windows you almost certainly want `windows-amd64`. On a Mac, pick
+`darwin-arm64` for Apple silicon or `darwin-amd64` for Intel.
 
-   ```json
-   {
-     "mcpServers": {
-       "versebridge": {
-         "command": "C:\\Tools\\versebridge.exe"
-       }
-     }
-   }
-   ```
+The files are not signed yet, so your computer or AI app may warn you. The
+release lists their checksums in `SHA256SUMS`.
 
-3. Restart the app and ask a question. The first one takes a few seconds longer,
-   while Versebridge downloads the game data.
+**Claude desktop app:** drag the `.mcpb` file into the app's extension settings
+and click Install.
+
+**Other AI apps:** unzip the `.zip` file somewhere permanent, then add the
+program to the app's MCP settings and restart the app:
+
+```json
+{
+  "mcpServers": {
+    "versebridge": {
+      "command": "C:\\Tools\\versebridge.exe"
+    }
+  }
+}
+```
+
+Or build it yourself with Go 1.27 or newer:
+`go install github.com/timfallmk/versebridge/cmd/versebridge@latest`.
+
+The first question takes a few seconds longer, while Versebridge downloads the
+game data.
 
 ## Live telemetry (off by default)
 
@@ -65,10 +74,12 @@ To turn it on:
    computer's credential store, never in a file.
 4. Run `versebridge check` to test it. It prints which fields have data, never
    what they contain.
-5. Add `"args": ["--telemetry"]` under `"command"` in the settings above, and
-   restart the app. If you installed the `.mcpb` file, switch on **Live
-   telemetry** in the extension's settings instead. Steps 3 and 4 still need the
-   standalone program, because the bundle never asks for your passphrase.
+5. In the Claude desktop app, switch on **Live telemetry** in the extension's
+   settings. In other apps, add `"args": ["--telemetry"]` under `"command"` and
+   restart the app.
+
+Steps 3 and 4 need the program from the `.zip` file, even if you installed the
+`.mcpb` file, because the bundle never asks for your passphrase.
 
 `versebridge forget` deletes the saved passphrase.
 
