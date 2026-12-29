@@ -37,5 +37,19 @@ func TestRealData(t *testing.T) {
 		if len(d.Commodities) < 50 || len(d.Terminals) < 50 || len(d.Prices) < 200 {
 			t.Error("far less data than expected")
 		}
+		routes, err := d.Routes(trade.Query{Capacity: 46, Budget: 200000, Since: time.Now().AddDate(0, 0, -7)})
+		if err != nil || len(routes) == 0 {
+			t.Fatal("no routes", err)
+		}
+		doubled, flagged := 0, map[string]bool{}
+		for _, r := range routes {
+			if r.ROI() >= 100 {
+				doubled++
+			}
+			if r.Unbacked {
+				flagged[r.Commodity.Name] = true
+			}
+		}
+		t.Logf("%d routes, %d at least double the money, unbacked: %v", len(routes), doubled, flagged)
 	})
 }

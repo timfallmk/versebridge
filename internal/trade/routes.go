@@ -94,6 +94,24 @@ func (d *Data) Distance(a, b Terminal) (float64, bool) {
 	return v, ok
 }
 
+// unbacked reports whether a run at least doubles the money on a price that no
+// other terminal comes close to. One wrong report is enough to invent such a run.
+func (d *Data) unbacked(r Route, since time.Time) bool {
+	if r.ROI() < 100 {
+		return false
+	}
+	const close = 0.75
+	var buy, sell bool
+	for _, p := range d.Prices {
+		if p.Commodity != r.Commodity.ID || p.At.Before(since) {
+			continue
+		}
+		buy = buy || p.Terminal != r.Buy.Terminal && p.Buy > 0 && p.Buy*close <= r.Buy.Buy
+		sell = sell || p.Terminal != r.Sell.Terminal && p.Sell >= r.Sell.Sell*close
+	}
+	return !buy || !sell
+}
+
 // Query says which runs to look for.
 type Query struct {
 	Capacity  int     // SCU
@@ -118,6 +136,7 @@ type Route struct {
 	Distance  float64
 	Known     bool // whether Distance is known
 	Others    int  // other profitable places to sell the same load
+	Unbacked  bool // the profit is unusually high and no other terminal reports a similar price
 }
 
 // ROI is the profit as a percentage of the cost.
@@ -219,6 +238,7 @@ func (d *Data) Routes(q Query) ([]Route, error) {
 		}
 		if n > 0 {
 			best.Others = n - 1
+			best.Unbacked = d.unbacked(best, q.Since)
 			out = append(out, best)
 		}
 	}

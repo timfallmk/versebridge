@@ -21,6 +21,8 @@ const maxAge = 7
 
 const tradeCaution = "Players report these prices, and stock and demand change all the time. Check the terminal before spending a lot."
 
+const unbackedCaution = "Unusually high margin that no other terminal's prices back up. It may be real, or one wrong or outdated report. Check both terminals, or try a small load first."
+
 // AboutPrices says where prices came from and when they were downloaded.
 type AboutPrices struct {
 	Source  string    `json:"source"`
@@ -158,6 +160,7 @@ type RouteRow struct {
 	ROI       float64  `json:"roi_percent"`
 	Distance  *float64 `json:"distance_gm,omitempty" jsonschema:"quantum distance in gigametres; 0 means both are around the same planet or station. Missing means not known"`
 	Others    int      `json:"other_places_to_sell"`
+	Caution   string   `json:"caution,omitempty" jsonschema:"tell the player this when suggesting the route"`
 }
 
 type findRoutesOut struct {
@@ -364,6 +367,9 @@ func addTrade(s *mcp.Server, store *trade.Store, ships *gamedata.Store) {
 				_, sell := offers(r.Sell, store.Now())
 				v := RouteRow{Commodity: r.Commodity.Name, Illegal: r.Commodity.Illegal, Hazards: r.Commodity.Hazards, From: stop(r.From), To: stop(r.To), Buy: buy, Sell: sell,
 					Load: r.Load, LimitedBy: r.LimitedBy, Cost: math.Round(r.Cost), Profit: math.Round(r.Profit), ROI: math.Round(10*r.ROI()) / 10, Others: r.Others}
+				if r.Unbacked {
+					v.Caution = unbackedCaution
+				}
 				if r.Known {
 					v.Distance = &r.Distance
 				}

@@ -98,6 +98,29 @@ func TestRoutes(t *testing.T) {
 	}
 }
 
+func TestUnbackedMargins(t *testing.T) {
+	d := &trade.Data{Commodities: []trade.Commodity{{ID: 1, Name: "Testium"}}, Terminals: []trade.Terminal{{ID: 1}, {ID: 2}, {ID: 3}, {ID: 4}}}
+	buy := func(at int, v float64) trade.Price { return trade.Price{Commodity: 1, Terminal: at, Buy: v, Stock: 9} }
+	sell := func(at int, v float64) trade.Price { return trade.Price{Commodity: 1, Terminal: at, Sell: v} }
+	for _, tc := range []struct {
+		name   string
+		prices []trade.Price
+		want   bool
+	}{
+		{"one buyer and one seller", []trade.Price{buy(1, 100), sell(2, 300)}, true},
+		{"ordinary margin", []trade.Price{buy(1, 100), sell(2, 150)}, false},
+		{"similar prices elsewhere", []trade.Price{buy(1, 100), buy(3, 110), sell(2, 300), sell(4, 280)}, false},
+		{"far above every other buyer", []trade.Price{buy(1, 100), buy(3, 110), sell(2, 900), sell(4, 280)}, true},
+		{"far below every other seller", []trade.Price{buy(1, 10), buy(3, 110), sell(2, 300), sell(4, 280)}, true},
+	} {
+		d.Prices = tc.prices
+		rs, err := d.Routes(trade.Query{Capacity: 1})
+		if err != nil || len(rs) == 0 || rs[0].Unbacked != tc.want {
+			t.Errorf("%s: %+v %v", tc.name, rs, err)
+		}
+	}
+}
+
 func TestDistance(t *testing.T) {
 	d, _, err := tradetest.New(t).Store(t.TempDir()).Get(t.Context())
 	if err != nil {

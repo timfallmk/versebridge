@@ -30,7 +30,7 @@ func addPrompts(s *mcp.Server, live bool) {
 		"Shortlist three ships for this job: {job}. Use find_ships, then compare_ships. Explain the trade-offs in plain words, and say which game version the stats are from.",
 		&mcp.PromptArgument{Name: "job", Description: "the job, crew size and any limits", Required: true})
 	prompt("plan_trade_run", "Plan a trade run", "Find a cargo run for a ship and budget",
-		"Plan a trade run for my {ship} with {budget} aUEC to spend, starting from {start}. Use find_trade_routes, and look for a return load too. Give me the best two or three options with the load, cost, profit and distance, say how old the prices are, and warn me about anything illegal, hazardous or with unknown demand.",
+		"Plan a trade run for my {ship} with {budget} aUEC to spend, starting from {start}. Use find_trade_routes, and look for a return load too. Give me the best two or three options with the load, cost, profit and distance, say how old the prices are, and warn me about anything illegal, hazardous, with unknown demand or with a caution.",
 		&mcp.PromptArgument{Name: "ship", Description: "the ship to fly", Required: true},
 		&mcp.PromptArgument{Name: "budget", Description: "how much aUEC to spend on cargo"},
 		&mcp.PromptArgument{Name: "start", Description: "where you are now"})
