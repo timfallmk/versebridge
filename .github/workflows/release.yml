@@ -14,6 +14,15 @@ jobs:
           go-version-file: go.mod
       - run: go test ./...
       - run: ./scripts/build.sh "$GITHUB_REF_NAME"
-      - run: gh release create "$GITHUB_REF_NAME" dist/* --draft --title "Versebridge $GITHUB_REF_NAME" --notes-file RELEASE_NOTES.md
+      # Publishing a release on GitHub creates its tag, which starts this
+      # workflow, so the release may already exist. A tag pushed on its own gets
+      # a draft to review.
+      - run: |
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/* --clobber
+            gh release edit "$GITHUB_REF_NAME" --title "Versebridge $GITHUB_REF_NAME" --notes-file RELEASE_NOTES.md
+          else
+            gh release create "$GITHUB_REF_NAME" dist/* --draft --title "Versebridge $GITHUB_REF_NAME" --notes-file RELEASE_NOTES.md
+          fi
         env:
           GH_TOKEN: ${{ github.token }}
