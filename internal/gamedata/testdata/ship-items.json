@@ -1,0 +1,153 @@
+[
+ {
+  "className": "GUN_A_S3",
+  "name": "Alpha Cannon",
+  "type": "WeaponGun",
+  "subType": "Gun",
+  "size": 3,
+  "stdItem": {
+   "Manufacturer": {
+    "Name": "Testworks"
+   },
+   "DescriptionData": {
+    "Grade": "A",
+    "Class": "Military"
+   },
+   "Weapon": {
+    "EffectiveRange": 1500,
+    "Modes": [
+     {
+      "DamagePerSecond": 300,
+      "Alpha": 10
+     },
+     {
+      "DamagePerSecond": 450,
+      "Alpha": 15
+     }
+    ]
+   },
+   "Tags": []
+  }
+ },
+ {
+  "className": "GUN_C_S3",
+  "name": "Beta Cannon",
+  "type": "WeaponGun",
+  "subType": "Gun",
+  "size": 3,
+  "stdItem": {
+   "Manufacturer": {
+    "Name": "Testworks"
+   },
+   "DescriptionData": {
+    "Grade": "A",
+    "Class": "Military"
+   },
+   "Weapon": {
+    "Modes": [
+     {
+      "DamagePerSecond": 900
+     }
+    ]
+   },
+   "Tags": []
+  }
+ },
+ {
+  "className": "GUN_B_S3",
+  "name": "Hauler Cannon",
+  "type": "WeaponGun",
+  "subType": "Gun",
+  "size": 3,
+  "stdItem": {
+   "Manufacturer": {
+    "Name": "Testworks"
+   },
+   "DescriptionData": {
+    "Grade": "A",
+    "Class": "Military"
+   },
+   "Weapon": [],
+   "Tags": [],
+   "RequiredTags": [
+    "hauler_only"
+   ]
+  }
+ },
+ {
+  "className": "GUN_D_S4",
+  "name": "Big Cannon",
+  "type": "WeaponGun",
+  "subType": "Gun",
+  "size": 4,
+  "stdItem": {
+   "Manufacturer": {
+    "Name": "Testworks"
+   },
+   "DescriptionData": {
+    "Grade": "A",
+    "Class": "Military"
+   },
+   "Weapon": [],
+   "Tags": []
+  }
+ },
+ {
+  "className": "SHLD_A_S2",
+  "name": "Wall",
+  "type": "Shield",
+  "subType": "UNDEFINED",
+  "size": 2,
+  "stdItem": {
+   "Manufacturer": {
+    "Name": "Testworks"
+   },
+   "DescriptionData": {
+    "Grade": "A",
+    "Class": "Military"
+   },
+   "Weapon": [],
+   "Tags": [],
+   "Shield": {
+    "MaxShieldHealth": 7000,
+    "MaxShieldRegen": 500
+   }
+  }
+ },
+ {
+  "className": "SHLD_test_S2",
+  "name": "Test Wall",
+  "type": "Shield",
+  "subType": "UNDEFINED",
+  "size": 2,
+  "stdItem": {
+   "Manufacturer": {
+    "Name": "Testworks"
+   },
+   "DescriptionData": {
+    "Grade": "A",
+    "Class": "Military"
+   },
+   "Weapon": [],
+   "Tags": []
+  }
+ },
+ {
+  "className": "CHAIR",
+  "name": "Chair",
+  "type": "Seat",
+  "subType": "UNDEFINED",
+  "size": 1,
+  "stdItem": {
+   "Manufacturer": {
+    "Name": "Testworks"
+   },
+   "DescriptionData": {
+    "Grade": "A",
+    "Class": "Military"
+   },
+   "Weapon": [],
+   "Tags": []
+  }
+ }
+]

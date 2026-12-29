@@ -1,0 +1,174 @@
+package server_test
+
+import (
+	"encoding/json"
+	"net"
+	"slices"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/modelcontextprotocol/go-sdk/mcp"
+
+	"github.com/timfallmk/versebridge/internal/gamedata/gamedatatest"
+	"github.com/timfallmk/versebridge/internal/mockgame"
+	"github.com/timfallmk/versebridge/internal/server"
+	"github.com/timfallmk/versebridge/internal/telemetry"
+)
+
+func connect(t *testing.T, live *telemetry.Client) *mcp.ClientSession {
+	t.Helper()
+	a, b := mcp.NewInMemoryTransports()
+	s := server.New(server.Options{Version: "test", Data: gamedatatest.New(t).Store(t.TempDir()), Live: live})
+	if _, err := s.Connect(t.Context(), a, nil); err != nil {
+		t.Fatal(err)
+	}
+	c, err := mcp.NewClient(&mcp.Implementation{Name: "test"}, nil).Connect(t.Context(), b, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { c.Close() })
+	return c
+}
+
+func call(t *testing.T, c *mcp.ClientSession, tool string, args map[string]any) (string, bool) {
+	t.Helper()
+	r, err := c.CallTool(t.Context(), &mcp.CallToolParams{Name: tool, Arguments: args})
+	if err != nil {
+		t.Fatalf("%s: %v", tool, err)
+	}
+	if r.IsError {
+		return r.Content[0].(*mcp.TextContent).Text, false
+	}
+	b, _ := json.Marshal(r.StructuredContent)
+	return string(b), true
+}
+
+func liveClient(t *testing.T) *telemetry.Client {
+	t.Helper()
+	l, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	g := &mockgame.Game{Passphrase: "p", Interval: 5 * time.Millisecond, Frame: mockgame.Flight}
+	go g.Serve(t.Context(), l)
+	c := telemetry.New(l.Addr().String(), func() (string, error) { return "p", nil })
+	go c.Run(t.Context())
+	for range 400 {
+		if c.Status().Fresh {
+			return c
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	t.Fatal("mock game never connected")
+	return nil
+}
+
+func TestEveryToolIsReadOnly(t *testing.T) {
+	c := connect(t, liveClient(t))
+	r, err := c.ListTools(t.Context(), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(r.Tools) != 16 {
+		t.Errorf("%d tools", len(r.Tools))
+	}
+	for _, tool := range r.Tools {
+		if tool.Annotations == nil || !tool.Annotations.ReadOnlyHint || tool.Description == "" {
+			t.Errorf("%s must be described and marked read-only", tool.Name)
+		}
+	}
+}
+
+func TestLiveToolsAreHiddenWhenOff(t *testing.T) {
+	c := connect(t, nil)
+	r, err := c.ListTools(t.Context(), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var live []string
+	for _, tool := range r.Tools {
+		if strings.HasPrefix(tool.Name, "live_") {
+			live = append(live, tool.Name)
+		}
+	}
+	if !slices.Equal(live, []string{"live_status"}) {
+		t.Errorf("live tools: %v", live)
+	}
+	if out, _ := call(t, c, "live_status", nil); !strings.Contains(out, `"enabled":false`) || !strings.Contains(out, "versebridge setup") {
+		t.Error(out)
+	}
+}
+
+func TestReferenceTools(t *testing.T) {
+	c := connect(t, nil)
+	for _, tc := range []struct {
+		tool string
+		args map[string]any
+		want []string
+	}{
+		{"find_ships", map[string]any{"min_cargo_scu": 10, "sort_by": "pilot_dps", "limit": 1}, []string{`"total_matches":2`, "Testworks Hauler", "5.0.0-LIVE.123"}},
+		{"find_ships", map[string]any{"query": "no such ship"}, []string{`"ships":[]`}},
+		{"get_ship", map[string]any{"name": "hauler"}, []string{`"stock":"Alpha Cannon"`, `"location":"crew turret"`}},
+		{"compare_ships", map[string]any{"names": []string{"hauler", "rover"}}, []string{"TEST_Hauler", "TEST_Rover"}},
+		{"find_components", map[string]any{"fits_ship": "hauler", "type": "gun", "sort_by": "dps", "limit": 1}, []string{`"total_matches":3`, "Beta Cannon"}},
+		{"get_component", map[string]any{"name": "alpha cannon"}, []string{`"stock_on":["Testworks Hauler"]`}},
+		{"vehicles_that_fit", map[string]any{"name": "hauler"}, []string{"TEST_Rover", "estimate"}},
+		{"find_blueprints", map[string]any{"ingredient": "hadanite"}, []string{"Alpha Cannon", "POOL_1"}},
+		{"find_locations", map[string]any{"within": "stanton", "amenity": "hospital"}, []string{`"total_matches":1`, "Area18"}},
+		{"data_status", nil, []string{`"ships":3`, "trade routes"}},
+	} {
+		out, ok := call(t, c, tc.tool, tc.args)
+		for _, w := range tc.want {
+			if !ok || !strings.Contains(out, w) {
+				t.Errorf("%s %v: missing %q in %s", tc.tool, tc.args, w, out)
+			}
+		}
+	}
+}
+
+func TestMistakesExplainThemselves(t *testing.T) {
+	c := connect(t, nil)
+	for _, tc := range []struct {
+		tool, want string
+		args       map[string]any
+	}{
+		{"get_ship", "more specific", map[string]any{"name": "testworks"}},
+		{"find_ships", "sort_by must be", map[string]any{"sort_by": "coolness"}},
+		{"find_components", "type must be", map[string]any{"type": "warp core"}},
+		{"find_components", "shield_hp", map[string]any{"type": "shield", "sort_by": "dps"}},
+		{"compare_ships", "2 to 6", map[string]any{"names": []string{"hauler"}}},
+	} {
+		if out, ok := call(t, c, tc.tool, tc.args); ok || !strings.Contains(out, tc.want) {
+			t.Errorf("%s: %s", tc.tool, out)
+		}
+	}
+}
+
+func TestLiveTools(t *testing.T) {
+	c := connect(t, liveClient(t))
+	for tool, want := range map[string]string{
+		"live_status": `"fresh":true`, "live_ship": "Drake Cutlass Black", "live_weapons": `"type":"decoy"`,
+		"live_player": `"heart_rate":72`, "live_location": "Mock Delivery", "live_events": "actor_enter_seat", "live_performance": "Debug Info",
+	} {
+		if out, ok := call(t, c, tool, nil); !ok || !strings.Contains(out, want) {
+			t.Errorf("%s: missing %q in %s", tool, want, out)
+		} else if strings.Contains(out, "MockCitizen") || strings.Contains(out, "1234567") {
+			t.Errorf("%s exposed the handle or balance", tool)
+		}
+	}
+	if out, _ := call(t, c, "live_player", map[string]any{"include_balance": true}); !strings.Contains(out, "1234567") || strings.Contains(out, "MockCitizen") {
+		t.Error(out)
+	}
+}
+
+func TestPrompts(t *testing.T) {
+	c := connect(t, nil)
+	r, err := c.GetPrompt(t.Context(), &mcp.GetPromptParams{Name: "plan_loadout", Arguments: map[string]string{"ship": "Hauler", "job": "bounties"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if txt := r.Messages[0].Content.(*mcp.TextContent).Text; !strings.Contains(txt, "Hauler") || strings.Contains(txt, "{job}") {
+		t.Error(txt)
+	}
+}

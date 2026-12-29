@@ -1,0 +1,110 @@
+# Versebridge
+
+An MCP server that lets an AI assistant answer questions about Star Citizen,
+using data from the game files and, if you choose, live telemetry from your own
+running game. It is a single program with nothing else to install.
+
+This project is unofficial and independent. It is neither endorsed nor supported by Roberts Space Industries or Cloud Imperium Games.
+
+> **Status:** early. It is tested against a simulated game, not yet a real one.
+
+## What you can ask
+
+- "Which ships under 40 metres carry the most cargo with a crew of two?"
+- "What are the best size 2 shields that fit a Cutlass Black?"
+- "Will a ROC fit in my Cutlass?"
+- "What do I need to craft an Omnisky III, and where does the blueprint come from?"
+- With live telemetry on: "Do a preflight check" or "How long until I arrive?"
+
+It does not cover prices, trade routes, current contract offers, or which ships
+you own.
+
+## Set up
+
+1. Download the program for your computer and put it somewhere permanent. The
+   Windows program is not signed yet, so Windows may warn you the first time.
+2. Add it to your AI app's MCP settings. For Claude Desktop, that is
+   `claude_desktop_config.json`:
+
+   ```json
+   {
+     "mcpServers": {
+       "versebridge": {
+         "command": "C:\\Tools\\versebridge.exe"
+       }
+     }
+   }
+   ```
+
+3. Restart the app and ask a question. The first one takes a few seconds longer,
+   while Versebridge downloads the game data.
+
+## Live telemetry (off by default)
+
+**Read this first.** Versebridge keeps your telemetry in memory on your PC, and
+sends it only to the AI app that started it. If that app uses a cloud model, the
+readings it asks for leave your PC. CIG's terms say to "keep telemetry on the
+player's device and connected local peripherals unless the documentation
+expressly permits a specific transfer and the player enables it", and we have
+not found a CIG statement on whether an AI assistant is allowed. A model that
+runs on your own PC avoids the question.
+
+To turn it on:
+
+1. In the game, open **Options > Comms, FOIP, VR & Head Tracking** and set
+   **Game Telemetry** to **Yes**. Leave **Game Telemetry Actions** on **No** and
+   **Local Services Access** on **Local Only**.
+2. Click **Game Telemetry Passphrase** to copy the passphrase.
+3. In a terminal, run `versebridge setup` and paste it. It is saved in your
+   computer's credential store, never in a file.
+4. Run `versebridge check` to test it. It prints which fields have data, never
+   what they contain.
+5. Add `"args": ["--telemetry"]` under `"command"` in the settings above, and
+   restart the app.
+
+`versebridge forget` deletes the saved passphrase.
+
+## What it does with your data
+
+- It never sends commands to the game. There is no code for it.
+- It never gives your player handle to the AI, and gives your balance only when
+  the AI asks for it specifically.
+- It writes only downloaded game data to disk, never telemetry.
+- It contacts only GitHub, to download game data, and your own game.
+
+Questions, problems and privacy concerns: open an issue in this repository.
+Never post your passphrase.
+
+## Tools
+
+| Tool | What it does |
+|---|---|
+| `find_ships`, `get_ship`, `compare_ships` | Search, inspect and compare ships and stock loadouts |
+| `find_components`, `get_component` | Search weapons and components, including what fits a ship |
+| `vehicles_that_fit` | Estimate which vehicles fit on a ship's cargo floor |
+| `find_blueprints` | Crafting recipes, materials and reward pools |
+| `find_locations` | Star map locations and their services |
+| `data_status` | Game version and coverage |
+| `live_status` | Whether live telemetry is on and connected |
+| `live_ship`, `live_weapons` | The ship you are flying |
+| `live_player`, `live_location`, `live_events` | Your condition, place, tracked contract and recent events |
+| `live_performance` | Frame rate, server and network statistics |
+
+Prompts: `plan_loadout`, `choose_ship` and, with telemetry on, `preflight`.
+
+## Development
+
+Needs Go 1.27 or newer.
+
+```
+go test ./...
+go run ./cmd/versebridge mock      # a simulated game, passphrase "mock"
+```
+
+To update the telemetry schemas after a game patch, replace the files in
+`third_party/starcitizen-sdk/`, then run `buf generate` with `protoc-gen-go` and
+`protoc-gen-go-grpc` installed.
+
+## License
+
+MIT, except CIG's telemetry schemas. See [LICENSING.md](LICENSING.md).

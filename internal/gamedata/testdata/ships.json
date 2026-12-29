@@ -1,0 +1,325 @@
+[
+ {
+  "ClassName": "TEST_Hauler",
+  "Name": "Testworks Hauler",
+  "Career": "Multi-Role",
+  "Role": "Test Role",
+  "DescriptionText": "Made up.",
+  "Manufacturer": {
+   "Name": "Testworks"
+  },
+  "Length": 40,
+  "Width": 20,
+  "Height": 10,
+  "Crew": 3,
+  "IsSpaceship": true,
+  "IsVehicle": false,
+  "IsGravlev": false,
+  "Cargo": 46,
+  "Health": 1000.4,
+  "ShieldHp": 500,
+  "QuantumTravel": {
+   "Range": 422000000000.0,
+   "Speed": 238300000.0,
+   "SpoolTime": 6.9
+  },
+  "Weaponry": {
+   "PilotDps": 1200.6
+  },
+  "Agility": [],
+  "FlightCharacteristics": {
+   "IFCS": {
+    "ScmSpeed": 217,
+    "MaxSpeed": 1150
+   }
+  },
+  "Seating": [],
+  "Insurance": [],
+  "CargoGrids": [
+   {
+    "X": 5,
+    "Y": 6.25,
+    "Z": 2.5,
+    "SCU": 40
+   }
+  ],
+  "Loadout": [
+   {
+    "HardpointName": "left",
+    "Type": "Turret.GunTurret",
+    "ClassName": "Mount",
+    "MinSize": 3,
+    "MaxSize": 3,
+    "Editable": true,
+    "CompatibleTypes": [
+     {
+      "Type": "Turret"
+     }
+    ],
+    "Loadout": [
+     {
+      "HardpointName": "inner",
+      "Type": "WeaponGun.Gun",
+      "ClassName": "GUN_A_S3",
+      "MinSize": 3,
+      "MaxSize": 3,
+      "Editable": true,
+      "CompatibleTypes": [
+       {
+        "Type": "WeaponGun",
+        "SubTypes": [
+         "Gun"
+        ]
+       }
+      ],
+      "Loadout": [],
+      "RequiredTags": [],
+      "PortTags": []
+     }
+    ],
+    "RequiredTags": [],
+    "PortTags": []
+   },
+   {
+    "HardpointName": "right",
+    "Type": "Turret.GunTurret",
+    "ClassName": "Mount",
+    "MinSize": 3,
+    "MaxSize": 3,
+    "Editable": true,
+    "CompatibleTypes": [
+     {
+      "Type": "Turret"
+     }
+    ],
+    "Loadout": [
+     {
+      "HardpointName": "inner",
+      "Type": "WeaponGun.Gun",
+      "ClassName": "GUN_A_S3",
+      "MinSize": 3,
+      "MaxSize": 3,
+      "Editable": true,
+      "CompatibleTypes": [
+       {
+        "Type": "WeaponGun",
+        "SubTypes": [
+         "Gun"
+        ]
+       }
+      ],
+      "Loadout": [],
+      "RequiredTags": [],
+      "PortTags": []
+     }
+    ],
+    "RequiredTags": [],
+    "PortTags": []
+   },
+   {
+    "HardpointName": "turret",
+    "Type": "TurretBase.MannedTurret",
+    "ClassName": "TB",
+    "MinSize": 1,
+    "MaxSize": 6,
+    "Editable": false,
+    "CompatibleTypes": [
+     {
+      "Type": "TurretBase"
+     }
+    ],
+    "Loadout": [
+     {
+      "HardpointName": "t1",
+      "Type": "Turret.GunTurret",
+      "ClassName": "Mount",
+      "MinSize": 3,
+      "MaxSize": 3,
+      "Editable": true,
+      "CompatibleTypes": [
+       {
+        "Type": "Turret"
+       }
+      ],
+      "Loadout": [
+       {
+        "HardpointName": "inner",
+        "Type": "WeaponGun.Gun",
+        "ClassName": "GUN_A_S3",
+        "MinSize": 3,
+        "MaxSize": 3,
+        "Editable": true,
+        "CompatibleTypes": [
+         {
+          "Type": "WeaponGun",
+          "SubTypes": [
+           "Gun"
+          ]
+         }
+        ],
+        "Loadout": [],
+        "RequiredTags": [],
+        "PortTags": []
+       }
+      ],
+      "RequiredTags": [],
+      "PortTags": []
+     }
+    ],
+    "RequiredTags": [],
+    "PortTags": []
+   },
+   {
+    "HardpointName": "shield",
+    "Type": "Shield.UNDEFINED",
+    "ClassName": "SHLD_A_S2",
+    "MinSize": 2,
+    "MaxSize": 2,
+    "Editable": true,
+    "CompatibleTypes": [
+     {
+      "Type": "Shield"
+     }
+    ],
+    "Loadout": [],
+    "RequiredTags": [],
+    "PortTags": []
+   },
+   {
+    "HardpointName": "special",
+    "Type": "WeaponGun.Gun",
+    "ClassName": "GUN_B_S3",
+    "MinSize": 3,
+    "MaxSize": 3,
+    "Editable": true,
+    "CompatibleTypes": [
+     {
+      "Type": "WeaponGun"
+     }
+    ],
+    "Loadout": [],
+    "RequiredTags": [
+     "$hauler_only"
+    ],
+    "PortTags": []
+   }
+  ],
+  "MannedTurrets": [
+   {
+    "HardpointName": "turret"
+   }
+  ]
+ },
+ {
+  "ClassName": "TEST_Hauler_Special",
+  "Name": "Testworks Hauler Special Edition",
+  "Career": "Multi-Role",
+  "Role": "Test Role",
+  "DescriptionText": "Made up.",
+  "Manufacturer": {
+   "Name": "Testworks"
+  },
+  "Length": 40,
+  "Width": 20,
+  "Height": 10,
+  "Crew": 1,
+  "IsSpaceship": true,
+  "IsVehicle": false,
+  "IsGravlev": false,
+  "Cargo": 46,
+  "Health": 1000.4,
+  "ShieldHp": 500,
+  "QuantumTravel": [],
+  "Weaponry": [],
+  "Agility": [],
+  "FlightCharacteristics": [],
+  "Seating": [],
+  "Insurance": [],
+  "CargoGrids": [],
+  "Loadout": []
+ },
+ {
+  "ClassName": "TEST_Rover",
+  "Name": "Testworks Rover",
+  "Career": "Multi-Role",
+  "Role": "Test Role",
+  "DescriptionText": "Made up.",
+  "Manufacturer": {
+   "Name": "Testworks"
+  },
+  "Length": 6,
+  "Width": 3.9,
+  "Height": 3.5,
+  "Crew": 1,
+  "IsSpaceship": false,
+  "IsVehicle": true,
+  "IsGravlev": false,
+  "Cargo": 0,
+  "Health": 1000.4,
+  "ShieldHp": 500,
+  "QuantumTravel": [],
+  "Weaponry": [],
+  "Agility": [],
+  "FlightCharacteristics": [],
+  "Seating": [],
+  "Insurance": [],
+  "CargoGrids": [],
+  "Loadout": []
+ },
+ {
+  "ClassName": "TEST_Hauler_AI_Pirate",
+  "Name": "Testworks Hauler",
+  "Career": "Multi-Role",
+  "Role": "Test Role",
+  "DescriptionText": "Made up.",
+  "Manufacturer": {
+   "Name": "Testworks"
+  },
+  "Length": 40,
+  "Width": 20,
+  "Height": 10,
+  "Crew": 1,
+  "IsSpaceship": true,
+  "IsVehicle": false,
+  "IsGravlev": false,
+  "Cargo": 0,
+  "Health": 1000.4,
+  "ShieldHp": 500,
+  "QuantumTravel": [],
+  "Weaponry": [],
+  "Agility": [],
+  "FlightCharacteristics": [],
+  "Seating": [],
+  "Insurance": [],
+  "CargoGrids": [],
+  "Loadout": []
+ },
+ {
+  "ClassName": "TEST_Unnamed",
+  "Name": "<= PLACEHOLDER =>",
+  "Career": "Multi-Role",
+  "Role": "Test Role",
+  "DescriptionText": "Made up.",
+  "Manufacturer": {
+   "Name": "Testworks"
+  },
+  "Length": 1,
+  "Width": 1,
+  "Height": 1,
+  "Crew": 1,
+  "IsSpaceship": true,
+  "IsVehicle": false,
+  "IsGravlev": false,
+  "Cargo": 0,
+  "Health": 1000.4,
+  "ShieldHp": 500,
+  "QuantumTravel": [],
+  "Weaponry": [],
+  "Agility": [],
+  "FlightCharacteristics": [],
+  "Seating": [],
+  "Insurance": [],
+  "CargoGrids": [],
+  "Loadout": []
+ }
+]

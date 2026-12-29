@@ -1,0 +1,56 @@
+[
+ {
+  "Key": "BP_ALPHA",
+  "Output": {
+   "Name": "Alpha Cannon",
+   "Type": "WeaponGun"
+  },
+  "Availability": {
+   "Default": false,
+   "RewardPools": [
+    {
+     "Key": "POOL_1"
+    }
+   ]
+  },
+  "Tiers": [
+   {
+    "CraftTimeSeconds": 540,
+    "Requirements": {
+     "Kind": "root",
+     "Children": [
+      {
+       "Kind": "group",
+       "Name": "Frame",
+       "Children": [
+        {
+         "Kind": "resource",
+         "Name": "Agricium",
+         "QuantityScu": 0.36,
+         "MinQuality": 1
+        }
+       ]
+      },
+      {
+       "Kind": "group",
+       "Name": "Emitter",
+       "Children": [
+        {
+         "Kind": "item",
+         "Name": "Hadanite",
+         "Quantity": 7
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "Key": "BP_NONE",
+  "Output": [],
+  "Availability": [],
+  "Tiers": []
+ }
+]

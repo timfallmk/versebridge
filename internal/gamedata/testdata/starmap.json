@@ -1,0 +1,50 @@
+[
+ {
+  "UUID": "s",
+  "Name": "Stanton",
+  "Description": "<= UNINITIALIZED =>",
+  "ParentUUID": null,
+  "Type": {
+   "Name": "Star"
+  },
+  "Jurisdiction": null,
+  "Amenities": []
+ },
+ {
+  "UUID": "p",
+  "Name": "ArcCorp",
+  "Description": "A city planet.",
+  "ParentUUID": "s",
+  "Type": {
+   "Name": "Planet"
+  },
+  "Jurisdiction": {
+   "Name": "ArcCorp"
+  },
+  "Amenities": []
+ },
+ {
+  "UUID": "a",
+  "Name": "Area18",
+  "Description": "A landing zone.",
+  "ParentUUID": "p",
+  "Type": {
+   "Name": "LandingZone"
+  },
+  "Jurisdiction": null,
+  "Amenities": [
+   {
+    "Name": "Hospital",
+    "DisplayName": "Hospital"
+   }
+  ]
+ },
+ {
+  "UUID": "x",
+  "Name": "<= UNINITIALIZED =>",
+  "ParentUUID": null,
+  "Type": null,
+  "Jurisdiction": null,
+  "Amenities": []
+ }
+]
