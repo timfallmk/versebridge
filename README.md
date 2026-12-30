@@ -20,8 +20,9 @@ This project is unofficial and independent. It is neither endorsed nor supported
 - "Which hauling contracts in Stanton pay over 100,000 aUEC without fighting?"
 - With live telemetry on: "Do a preflight check" or "How long until I arrive?"
 
-It does not cover item or ship prices, which contracts are on your board now, which ships you
-own, or what is in your inventory. The game doesn't share the last two.
+It does not cover item or ship prices, which contracts are on your board now,
+which ships you own, or what is in your inventory. The game doesn't share the
+last two.
 
 ## Set up
 
