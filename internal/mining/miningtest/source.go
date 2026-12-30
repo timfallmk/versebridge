@@ -20,6 +20,7 @@ var Now = time.Date(2030, 1, 10, 12, 0, 0, 0, time.UTC)
 type Source struct {
 	Down     atomic.Bool
 	NoSlush  atomic.Bool // one ore can't be downloaded
+	Moved    atomic.Bool // the API no longer knows the addresses
 	Patched  atomic.Bool // a newer game version is live
 	Changing atomic.Bool // the version is different every time it is asked for
 	Requests atomic.Int32
@@ -85,6 +86,10 @@ func New(t *testing.T) *Source {
 			version = fmt.Sprint(n)
 		}
 		switch {
+		case s.Moved.Load():
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusNotFound)
+			fmt.Fprint(w, `{"message":"not found"}`)
 		case s.Down.Load(), slug == "raw-slush" && s.NoSlush.Load():
 			http.Error(w, "404 page not found", http.StatusNotFound)
 		case r.URL.Path == "/game-versions/default":

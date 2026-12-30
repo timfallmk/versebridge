@@ -249,8 +249,9 @@ func (s *Store) get(ctx context.Context, path string, q url.Values, out any) err
 	switch {
 	case res.StatusCode == http.StatusTooManyRequests:
 		return errors.New("the Star Citizen Wiki is limiting requests; try again in a few minutes")
-	case res.StatusCode == http.StatusNotFound:
-		// Every address asked for exists, so this means an outage.
+	case res.StatusCode == http.StatusNotFound && !strings.HasPrefix(res.Header.Get("Content-Type"), "application/json"):
+		// The API itself answers a wrong address in JSON. Plain text comes from
+		// the server in front of it, and means an outage.
 		return errors.New("the Star Citizen Wiki isn't answering for this right now, which can last a few hours; try again later")
 	case res.StatusCode != http.StatusOK:
 		return fmt.Errorf("%s answered %s", req.URL.Host, res.Status)

@@ -126,4 +126,8 @@ func TestIncompleteDownloads(t *testing.T) {
 	if _, _, err := src.Store(t.TempDir()).Get(t.Context()); err == nil || !strings.Contains(err.Error(), "try again later") {
 		t.Error(err)
 	}
+	src.Moved.Store(true)
+	if _, _, err := src.Store(t.TempDir()).Get(t.Context()); err == nil || strings.Contains(err.Error(), "try again later") {
+		t.Error("a wrong address isn't an outage:", err)
+	}
 }
