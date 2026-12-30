@@ -194,6 +194,10 @@ func (s *Store) get(ctx context.Context, path string, out any) error {
 	switch {
 	case res.StatusCode == http.StatusTooManyRequests:
 		return errors.New("the Star Citizen Wiki is limiting requests; try again in a few minutes")
+	case res.StatusCode == http.StatusNotFound && strings.HasPrefix(res.Header.Get("Content-Type"), "text/plain"):
+		// The API answers a wrong address in JSON. Plain text means it is down,
+		// and that answer can stay in the site's cache for 12 hours.
+		return errors.New("the Star Citizen Wiki isn't answering for this right now, which can last up to 12 hours; try again later")
 	case res.StatusCode != http.StatusOK:
 		return fmt.Errorf("%s answered %s", req.URL.Host, res.Status)
 	}

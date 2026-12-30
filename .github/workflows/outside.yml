@@ -29,3 +29,6 @@ jobs:
       - run: go test -count=1 -v -run TestRealData ./internal/server
         env:
           VERSEBRIDGE_REAL_DATA: "1"
+          # A source that is down only leaves a warning, except in the weekly
+          # run, so that one that never comes back is still reported.
+          VERSEBRIDGE_FAIL_ON_OUTAGE: ${{ github.event_name == 'schedule' }}

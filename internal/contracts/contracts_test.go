@@ -62,6 +62,14 @@ func TestFirstDownloadFails(t *testing.T) {
 	}
 }
 
+func TestSourceDown(t *testing.T) {
+	src := contractstest.New(t)
+	src.Down.Store(true)
+	if _, _, err := src.Store(t.TempDir()).Get(t.Context()); err == nil || !strings.Contains(err.Error(), "try again later") {
+		t.Error(err)
+	}
+}
+
 func TestReading(t *testing.T) {
 	by := map[string]contracts.Contract{}
 	for _, c := range load(t).Contracts {
