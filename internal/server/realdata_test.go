@@ -59,10 +59,10 @@ func TestRealData(t *testing.T) {
 		t.Logf("%d routes, %d at least double the money, unbacked: %v", len(routes), doubled, flagged)
 	})
 	t.Run("mining", func(t *testing.T) {
-		d, warning, err := mining.NewStore(t.TempDir()).Get(ctx)
-		if err != nil || warning != "" {
-			t.Fatal(err, warning)
-		}
+		st := mining.NewStore(t.TempDir())
+		source := watch(st.HTTP)
+		d, warning, err := st.Get(ctx)
+		source.check(t, err, warning)
 		t.Logf("%s: %d ores (missing %v), %d mixes of rocks", d.Version, len(d.Ores), d.Missing, len(d.Deposits))
 		if len(d.Ores) < 20 || len(d.Deposits) < 30 {
 			t.Error("far less data than expected")
@@ -81,10 +81,10 @@ func TestRealData(t *testing.T) {
 		if !halo {
 			t.Error("the Aaron Halo is no longer recognised")
 		}
-		r, warning, err := trade.NewStore(t.TempDir()).Refining(ctx)
-		if err != nil || warning != "" {
-			t.Fatal(err, warning)
-		}
+		uex := trade.NewStore(t.TempDir())
+		source = watch(uex.HTTP)
+		r, warning, err := uex.Refining(ctx)
+		source.check(t, err, warning)
 		matched := 0
 		for _, o := range d.Ores {
 			for _, f := range r.Refineries {

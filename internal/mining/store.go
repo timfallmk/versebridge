@@ -30,7 +30,7 @@ const (
 	retryEvery = 5 * time.Minute
 	maxOres    = 200
 	// The site has short outages, and its cache can keep one ore's error for
-	// hours. That many ores can be missing before the download is no use.
+	// about a day. That many ores can be missing before the download is no use.
 	maxMissing = 3
 )
 
@@ -251,8 +251,9 @@ func (s *Store) get(ctx context.Context, path string, q url.Values, out any) err
 		return errors.New("the Star Citizen Wiki is limiting requests; try again in a few minutes")
 	case res.StatusCode == http.StatusNotFound && !strings.HasPrefix(res.Header.Get("Content-Type"), "application/json"):
 		// The API itself answers a wrong address in JSON. Plain text comes from
-		// the server in front of it, and means an outage.
-		return errors.New("the Star Citizen Wiki isn't answering for this right now, which can last a few hours; try again later")
+		// the server in front of it, and means an outage. That answer can stay in
+		// the site's cache for about a day.
+		return errors.New("the Star Citizen Wiki isn't answering for this right now, which can last about a day; try again later")
 	case res.StatusCode != http.StatusOK:
 		return fmt.Errorf("%s answered %s", req.URL.Host, res.Status)
 	}
