@@ -137,3 +137,21 @@ func TestDistance(t *testing.T) {
 		t.Error("an unlisted distance is unknown, not zero")
 	}
 }
+
+func TestRefining(t *testing.T) {
+	src := tradetest.New(t)
+	dir := t.TempDir()
+	d, warning, err := src.Store(dir).Refining(t.Context())
+	if err != nil || warning != "" || len(d.Refineries) != 2 || len(d.Refineries[0].Bonuses) != 2 || d.Methods[0].Name != "Careful" {
+		t.Fatalf("%v %s %+v", err, warning, d)
+	}
+	if !d.In(d.Refineries[0], "stanton") || d.In(d.Refineries[1], "stanton") || !d.In(d.Refineries[1], "stanton gateway") {
+		t.Error("Stanton Gateway in Pyro is not in Stanton")
+	}
+	src.Down.Store(true)
+	st := src.Store(dir)
+	st.Now = func() time.Time { return tradetest.Now.AddDate(0, 0, 2) }
+	if _, warning, err := st.Refining(t.Context()); err != nil || warning == "" {
+		t.Error("an outage should fall back to the saved copy and say so", err)
+	}
+}

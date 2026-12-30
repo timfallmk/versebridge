@@ -3,11 +3,13 @@ package server_test
 import (
 	"context"
 	"os"
+	"slices"
 	"testing"
 	"time"
 
 	"github.com/timfallmk/versebridge/internal/contracts"
 	"github.com/timfallmk/versebridge/internal/gamedata"
+	"github.com/timfallmk/versebridge/internal/mining"
 	"github.com/timfallmk/versebridge/internal/trade"
 )
 
@@ -55,6 +57,47 @@ func TestRealData(t *testing.T) {
 			}
 		}
 		t.Logf("%d routes, %d at least double the money, unbacked: %v", len(routes), doubled, flagged)
+	})
+	t.Run("mining", func(t *testing.T) {
+		d, warning, err := mining.NewStore(t.TempDir()).Get(ctx)
+		if err != nil || warning != "" {
+			t.Fatal(err, warning)
+		}
+		t.Logf("%s: %d ores (missing %v), %d mixes of rocks", d.Version, len(d.Ores), d.Missing, len(d.Deposits))
+		if len(d.Ores) < 20 || len(d.Deposits) < 30 {
+			t.Error("far less data than expected")
+		}
+		halo := false
+		for _, x := range d.Deposits {
+			var sum float64
+			for _, r := range x.Rocks {
+				sum += r.Share
+			}
+			if len(d.Missing) == 0 && (sum < 99 || sum > 101) {
+				t.Errorf("%s: shares add up to %.1f%%", x.ID, sum)
+			}
+			halo = halo || x.Places[0].Name == "Aaron Halo"
+		}
+		if !halo {
+			t.Error("the Aaron Halo is no longer recognised")
+		}
+		r, warning, err := trade.NewStore(t.TempDir()).Refining(ctx)
+		if err != nil || warning != "" {
+			t.Fatal(err, warning)
+		}
+		matched := 0
+		for _, o := range d.Ores {
+			for _, f := range r.Refineries {
+				if slices.ContainsFunc(f.Bonuses, func(b trade.Bonus) bool { return mining.Base(b.Ore) == mining.Base(o.Name) }) {
+					matched++
+					break
+				}
+			}
+		}
+		t.Logf("%d refineries, %d methods, bonuses for %d of the ores", len(r.Refineries), len(r.Methods), matched)
+		if len(r.Refineries) < 10 || len(r.Methods) < 5 || matched < 15 {
+			t.Error("far less refinery data than expected")
+		}
 	})
 	t.Run("contracts", func(t *testing.T) {
 		st := contracts.NewStore(t.TempDir())

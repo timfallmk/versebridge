@@ -12,6 +12,7 @@ import (
 
 	"github.com/timfallmk/versebridge/internal/contracts/contractstest"
 	"github.com/timfallmk/versebridge/internal/gamedata/gamedatatest"
+	"github.com/timfallmk/versebridge/internal/mining/miningtest"
 	"github.com/timfallmk/versebridge/internal/mockgame"
 	"github.com/timfallmk/versebridge/internal/server"
 	"github.com/timfallmk/versebridge/internal/telemetry"
@@ -22,7 +23,7 @@ func connect(t *testing.T, live *telemetry.Client) *mcp.ClientSession {
 	t.Helper()
 	a, b := mcp.NewInMemoryTransports()
 	s := server.New(server.Options{Version: "test", Data: gamedatatest.New(t).Store(t.TempDir()), Trade: tradetest.New(t).Store(t.TempDir()),
-		Jobs: contractstest.New(t).Store(t.TempDir()), Live: live})
+		Jobs: contractstest.New(t).Store(t.TempDir()), Mining: miningtest.New(t).Store(t.TempDir()), Live: live})
 	if _, err := s.Connect(t.Context(), a, nil); err != nil {
 		t.Fatal(err)
 	}
@@ -73,7 +74,7 @@ func TestEveryToolIsReadOnly(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(r.Tools) != 23 {
+	if len(r.Tools) != 26 {
 		t.Errorf("%d tools", len(r.Tools))
 	}
 	for _, tool := range r.Tools {
@@ -131,6 +132,11 @@ func TestReferenceTools(t *testing.T) {
 		{"find_contracts", map[string]any{"type": "mining"}, []string{`"giver":"Testbin"`, `"fighting":"none listed"`}},
 		{"get_contract", map[string]any{"name": "big haul"}, []string{`"id":"a2"`, `"other_versions":[{"id":"a1"`, "Area18", `"max_scu":96`}},
 		{"get_contract", map[string]any{"name": "Haul_Stanton_Big"}, []string{`"id":"a1"`, "Only the summary is available"}},
+		{"find_mining_spots", map[string]any{"avoid_systems": []string{"pyro"}}, []string{`"total_matches":2`, `"places":[{"name":"Aaron Halo"`, `"value_score":100`, `"typical_sell_price":150`, "Star Citizen Wiki", "UEX"}},
+		{"find_mining_spots", map[string]any{"method": "hand"}, []string{`"total_matches":1`, `"ore":"Gemstone"`}},
+		{"get_ore", map[string]any{"name": "testium"}, []string{`"name":"Testite (Ore)"`, `"sell_total":1`, `"found_total":3`, `"refineries":[{"bonus_percent":9`}},
+		{"get_ore", map[string]any{"name": "gemstone"}, []string{`"refineries":[]`, `"method":"hand"`}},
+		{"find_refineries", map[string]any{"ores": []string{"testite", "slush"}, "within": "stanton"}, []string{`"total_matches":1`, `"average_bonus_percent":1`, `"report_age_days":30`, `"cost":"low","method":"Careful"`}},
 	} {
 		out, ok := call(t, c, tc.tool, tc.args)
 		for _, w := range tc.want {
@@ -158,6 +164,10 @@ func TestMistakesExplainThemselves(t *testing.T) {
 		{"find_contracts", "type must be one of: Bounty Hunter", map[string]any{"type": "golf"}},
 		{"find_contracts", "system must be one of: Nyx, Pyro, Stanton", map[string]any{"systems": []string{"sol"}}},
 		{"get_contract", "no contract matches", map[string]any{"name": "zzz"}},
+		{"find_mining_spots", "method must be one of: ship, roc, hand", map[string]any{"method": "pickaxe"}},
+		{"find_mining_spots", "system must be one of: Pyro, Stanton", map[string]any{"avoid_systems": []string{"piro"}}},
+		{"find_refineries", "check the spelling", map[string]any{"avoid_systems": []string{"piro"}}},
+		{"get_ore", "no ore matches", map[string]any{"name": "dilithium"}},
 		{"get_terminal", "more specific", map[string]any{"name": "stanton"}},
 	} {
 		if out, ok := call(t, c, tc.tool, tc.args); ok || !strings.Contains(out, tc.want) {
