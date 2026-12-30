@@ -22,10 +22,10 @@ func TestRealData(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
 	defer cancel()
 	t.Run("game files", func(t *testing.T) {
-		d, warning, err := gamedata.NewStore(t.TempDir()).Get(ctx)
-		if err != nil {
-			t.Fatal(err)
-		}
+		st := gamedata.NewStore(t.TempDir())
+		source := watch(st.HTTP)
+		d, warning, err := st.Get(ctx)
+		source.check(t, err, "")
 		if warning != "" {
 			t.Log(warning) // shared build machines often hit GitHub's lookup limit
 		}
@@ -35,10 +35,10 @@ func TestRealData(t *testing.T) {
 		}
 	})
 	t.Run("trade", func(t *testing.T) {
-		d, warning, err := trade.NewStore(t.TempDir()).Get(ctx)
-		if err != nil || warning != "" {
-			t.Fatal(err, warning)
-		}
+		st := trade.NewStore(t.TempDir())
+		source := watch(st.HTTP)
+		d, warning, err := st.Get(ctx)
+		source.check(t, err, warning)
 		t.Logf("%d commodities, %d terminals, %d prices, %d distances", len(d.Commodities), len(d.Terminals), len(d.Prices), len(d.Distances))
 		if len(d.Commodities) < 50 || len(d.Terminals) < 50 || len(d.Prices) < 200 {
 			t.Error("far less data than expected")
@@ -101,10 +101,9 @@ func TestRealData(t *testing.T) {
 	})
 	t.Run("contracts", func(t *testing.T) {
 		st := contracts.NewStore(t.TempDir())
+		source := watch(st.HTTP)
 		d, warning, err := st.Get(ctx)
-		if err != nil || warning != "" {
-			t.Fatal(err, warning)
-		}
+		source.check(t, err, warning)
 		paid, placed := 0, 0
 		for _, c := range d.Contracts {
 			if c.PayMax > 0 {
@@ -123,8 +122,9 @@ func TestRealData(t *testing.T) {
 			t.Fatal("no well paid hauling", err)
 		}
 		v, err := st.Detail(ctx, r.Groups[0][0].ID)
-		if err != nil || v.Description == "" || len(v.Cargo) == 0 {
-			t.Errorf("%v %+v", err, v)
+		source.check(t, err, "")
+		if v.Description == "" || len(v.Cargo) == 0 {
+			t.Errorf("%+v", v)
 		}
 	})
 }
