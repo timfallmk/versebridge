@@ -3,8 +3,8 @@
   "name": "versebridge",
   "display_name": "Versebridge for Star Citizen (unofficial)",
   "version": "@VERSION@",
-  "description": "Ships, components, blueprints, locations, trade routes and contracts for Star Citizen. Unofficial.",
-  "long_description": "Ask about Star Citizen ships, components, crafting blueprints, locations, commodity prices, trade routes and contracts.\n\nReference data comes from a community extract of the game files, prices from UEX, and contracts from the Star Citizen Wiki API. Versebridge downloads them, and sends nothing about you. The one request that depends on your question asks the Wiki for the contract you open. It never sends commands to the game.\n\nLive telemetry from your own game is optional and off by default.\n\nThis project is unofficial and independent. It is neither endorsed nor supported by Roberts Space Industries or Cloud Imperium Games.",
+  "description": "Ships, components, blueprints, locations, trade routes, contracts and mining for Star Citizen. Unofficial.",
+  "long_description": "Ask about Star Citizen ships, components, crafting blueprints, locations, commodity prices, trade routes, contracts and mining.\n\nReference data comes from a community extract of the game files, prices and refinery reports from UEX, and contracts and mining locations from the Star Citizen Wiki API. Versebridge downloads them, and sends nothing about you. The one request that depends on your question asks the Wiki for the contract you open. It never sends commands to the game.\n\nLive telemetry from your own game is optional and off by default.\n\nThis project is unofficial and independent. It is neither endorsed nor supported by Roberts Space Industries or Cloud Imperium Games.",
   "author": {
     "name": "Versebridge contributors",
     "url": "https://github.com/timfallmk/versebridge"
@@ -45,6 +45,9 @@
     { "name": "find_trade_routes", "description": "Rank trade runs for a ship and budget" },
     { "name": "find_contracts", "description": "Search the contracts the game can offer" },
     { "name": "get_contract", "description": "Pay, places, cargo and enemies for one contract" },
+    { "name": "find_mining_spots", "description": "Rank places to mine by likely value or by ore" },
+    { "name": "get_ore", "description": "Where an ore is found, sold and best refined" },
+    { "name": "find_refineries", "description": "Compare refineries and refining methods" },
     { "name": "live_status", "description": "Whether live telemetry is on" }
   ],
   "tools_generated": true,

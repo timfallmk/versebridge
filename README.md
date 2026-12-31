@@ -18,6 +18,7 @@ This project is unofficial and independent. It is neither endorsed nor supported
 - "What do I need to craft an Omnisky III, and where does the blueprint come from?"
 - "I have a Caterpillar and 500,000 aUEC at Area18. What should I haul?"
 - "Which hauling contracts in Stanton pay over 100,000 aUEC without fighting?"
+- "Where should I take my Prospector if I want to stay out of Pyro, and where do I refine what I find?"
 - With live telemetry on: "Do a preflight check" or "How long until I arrive?"
 
 It does not cover item or ship prices, which contracts are on your board now,
@@ -92,7 +93,8 @@ Steps 3 and 4 need the program from the `.zip` file, even if you installed the
   the AI asks for it specifically.
 - It writes only downloaded game data to disk, never telemetry.
 - It contacts only GitHub, to download game data, UEX, to download commodity
-  prices, the Star Citizen Wiki API, to download contracts, and your own game.
+  prices and refinery reports, the Star Citizen Wiki API, to download contracts and
+  mining locations, and your own game.
   These sites get the same requests from everyone, with one exception: when you
   open one contract, the Wiki is asked for that contract. Your ship, budget and
   location are never sent.
@@ -113,13 +115,16 @@ Never post your passphrase.
 | `find_terminals`, `get_terminal` | Trade terminals and everything they buy and sell |
 | `find_trade_routes` | Cargo runs ranked for your ship or cargo space and budget |
 | `find_contracts`, `get_contract` | Contracts the game can offer, by pay, place, type, rank and risk |
+| `find_mining_spots` | Places to mine, ranked by the likely value of an average rock or by one ore |
+| `get_ore` | Where an ore is found, how hard it is to crack, and where to refine and sell it |
+| `find_refineries` | Refineries ranked by their bonus for your ores, and refining methods compared |
 | `data_status` | Game version and coverage |
 | `live_status` | Whether live telemetry is on and connected |
 | `live_ship`, `live_weapons` | The ship you are flying |
 | `live_player`, `live_location`, `live_events` | Your condition, place, tracked contract and recent events |
 | `live_performance` | Frame rate, server and network statistics |
 
-Prompts: `plan_loadout`, `choose_ship`, `plan_trade_run`, `pick_contracts` and, with telemetry on, `preflight`.
+Prompts: `plan_loadout`, `choose_ship`, `plan_trade_run`, `pick_contracts`, `plan_mining_trip` and, with telemetry on, `preflight`.
 
 ## Trade prices
 
@@ -141,6 +146,22 @@ downloads the list at most once a day.
   internal name if it can, and marks it as a guess.
 - Only contracts whose internal name says PvP are known to involve other players.
   Nobody can tell you whether you'll meet pirates on the way.
+
+## Mining
+
+Where ores are found, and what the rocks hold, comes from the
+[Star Citizen Wiki API](https://api.star-citizen.wiki). Versebridge asks it once
+a day which game version is live, and downloads the ores again only when that
+changes. Refinery bonuses are player reports from [UEX](https://uexcorp.space).
+
+- Rankings multiply each ore's average share of the rock by its middle recent
+  price. They are for comparing places, not for predicting earnings, and haven't
+  been checked against real mining runs.
+- They leave out rock size, travel, refining, and whether your laser can crack
+  the rock. `get_ore` shows each ore's instability and resistance.
+- No source measures how many other players, or pirates, are at a place.
+- Refinery reports can be months old, so every one comes with its age. There are
+  no figures for refining fees or times.
 
 ## Development
 

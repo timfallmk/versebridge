@@ -97,6 +97,10 @@ type Store struct {
 	mu    sync.Mutex
 	data  *Data
 	retry time.Time
+
+	refiningMu    sync.Mutex
+	refining      *Refining
+	refiningRetry time.Time
 }
 
 // NewStore returns a Store that caches in dir.

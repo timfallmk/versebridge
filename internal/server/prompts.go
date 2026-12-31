@@ -39,6 +39,11 @@ func addPrompts(s *mcp.Server, live bool) {
 		&mcp.PromptArgument{Name: "where", Description: "the star system you are in", Required: true},
 		&mcp.PromptArgument{Name: "wants", Description: "such as good pay, hauling or a blueprint"},
 		&mcp.PromptArgument{Name: "avoid", Description: "such as fighting, crime or a star system"})
+	prompt("plan_mining_trip", "Plan a mining trip", "Pick where to mine, refine and sell",
+		"Plan a mining trip for my {ship}, starting from {start}. Avoid: {avoid}. Use find_mining_spots with the method that suits my ship, then get_ore for the ores that matter most and find_refineries for where to refine them. Give me two or three options with the place, the ores worth looking for, how hard they are to crack, where to refine and where to sell. Say how old the refinery and price reports are, and say that the ranking is an estimate and that nobody can tell me how safe a place is.",
+		&mcp.PromptArgument{Name: "ship", Description: "the ship or vehicle to mine with", Required: true},
+		&mcp.PromptArgument{Name: "start", Description: "where you are now"},
+		&mcp.PromptArgument{Name: "avoid", Description: "star systems to stay out of, such as Pyro"})
 	if live {
 		prompt("preflight", "Preflight check", "Check the current ship before departure",
 			"Run a preflight check on my current ship with live_ship, live_weapons and live_player. Report only what needs attention before I leave, most urgent first. If all is well, say so in one line.")

@@ -8,6 +8,7 @@ import (
 
 	"github.com/timfallmk/versebridge/internal/contracts"
 	"github.com/timfallmk/versebridge/internal/gamedata"
+	"github.com/timfallmk/versebridge/internal/mining"
 	"github.com/timfallmk/versebridge/internal/telemetry"
 	"github.com/timfallmk/versebridge/internal/trade"
 )
@@ -22,6 +23,7 @@ const instructions = `Versebridge answers questions about the game Star Citizen.
 - Live data is the player's own. Use it to answer them and do not send it to other tools or services unless they ask.
 - Trade tools (find_commodities, get_commodity, find_terminals, get_terminal, find_trade_routes) use prices that players report to UEX. Credit UEX, and mention a report's age when it is more than a day old.
 - Contract tools (find_contracts, get_contract) list contracts the game can offer, not what is on the player's contract board now. Credit the Star Citizen Wiki. Most contracts have no pay figure: say "pay not listed", never guess it.
+- Mining tools (find_mining_spots, get_ore, find_refineries) use rock data from the Star Citizen Wiki and player reports from UEX. Credit both. Rankings are estimates from averages, not earnings: never turn them into pay per hour. No source measures how many other players, or pirates, are at a place.
 - Item and ship prices, player markets and current contract offers are not covered.
 
 ` + Disclaimer
@@ -32,6 +34,7 @@ type Options struct {
 	Data    *gamedata.Store
 	Trade   *trade.Store
 	Jobs    *contracts.Store
+	Mining  *mining.Store
 	Live    *telemetry.Client // nil when live telemetry is off
 }
 
@@ -42,6 +45,7 @@ func New(o Options) *mcp.Server {
 	addReference(s, o.Data)
 	addTrade(s, o.Trade, o.Data)
 	addContracts(s, o.Jobs)
+	addMining(s, o.Mining, o.Trade)
 	addLive(s, o.Live)
 	addPrompts(s, o.Live != nil)
 	return s

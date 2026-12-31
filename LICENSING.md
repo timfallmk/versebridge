@@ -20,7 +20,9 @@ Commodity prices are not included either. The program downloads them from
 [UEX](https://uexcorp.space), whose API is free to use in any project, under
 [UEX's terms](https://uexcorp.space/about/terms).
 
-Contracts are not included either. The program downloads them from the
+Refinery reports come from UEX in the same way.
+
+Contracts and mining locations are not included either. The program downloads them from the
 [Star Citizen Wiki API](https://api.star-citizen.wiki/developers), which welcomes
 bulk downloads and local copies, asks for credit, and doesn't permit commercial
 use.

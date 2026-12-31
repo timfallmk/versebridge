@@ -65,6 +65,13 @@ func New(t *testing.T) *Source {
 			data = terminals
 		case "commodities_prices_all":
 			data = prices()
+		case "refineries_yields":
+			data = fmt.Sprintf(`[
+ {"id_terminal":90,"terminal_name":"Refinery One","space_station_name":"ARC-L1","city_name":null,"orbit_name":"ArcCorp Lagrange Point 1","star_system_name":"Stanton","commodity_name":"Testite (Ore)","value":4,"date_modified":%[1]d},
+ {"id_terminal":90,"terminal_name":"Refinery One","space_station_name":"ARC-L1","city_name":null,"orbit_name":"ArcCorp Lagrange Point 1","star_system_name":"Stanton","commodity_name":"Slush (Raw)","value":-2,"date_modified":%[2]d},
+ {"id_terminal":91,"terminal_name":"Refinery Two","space_station_name":"Stanton Gateway","city_name":null,"orbit_name":"Stanton Gateway","star_system_name":"Pyro","commodity_name":"Testite (Ore)","value":"9","date_modified":%[2]d}]`, Now.AddDate(0, 0, -1).Unix(), Now.AddDate(0, 0, -30).Unix())
+		case "refineries_methods":
+			data = `[{"name":"Quick","rating_yield":1,"rating_cost":3,"rating_speed":3},{"name":"Careful","rating_yield":3,"rating_cost":1,"rating_speed":1}]`
 		case "orbits_distances":
 			data = `[{"id_orbit_origin":10,"id_orbit_destination":20,"distance":"25"},{"id_orbit_origin":20,"id_orbit_destination":20,"distance":null}]`
 		}
